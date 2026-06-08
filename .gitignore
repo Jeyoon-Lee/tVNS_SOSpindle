@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+.vscode/
+_temp*.py
+
+# virtual env
+venv/
+.venv/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Windows
+Thumbs.db
+
+# Data
+Raw_data/
+Data/
+exploration/
+
+# figures
+figures/
