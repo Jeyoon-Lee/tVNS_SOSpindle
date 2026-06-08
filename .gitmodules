@@ -1,0 +1,4 @@
+[submodule "eeg_utils"]
+	path = utils/eeg_utils
+	url = https://github.com/Jeyoon-Lee/eeg_utils.git
+    branch = main
