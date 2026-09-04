@@ -9,6 +9,12 @@ CONFIG에서 metric 선택:
   'coupled_ratio' | 'spindle_density' | 'SO_density' | 'MRL'
 """
 #%%
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

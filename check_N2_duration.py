@@ -25,6 +25,12 @@ Tests:
   4. Correlation: duration ↔ SO/spindle counts (sanity)
 """
 #%%
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 from pathlib import Path
 import numpy as np
 import pandas as pd

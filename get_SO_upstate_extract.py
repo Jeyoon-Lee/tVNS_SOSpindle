@@ -17,6 +17,12 @@ All using SO band-pass filtered signal (matches phase calculation).
 Saved per-event and per-session aggregates.
 """
 #%%
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 from pathlib import Path
 import pickle
 import numpy as np

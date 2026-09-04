@@ -17,6 +17,12 @@ Output data (saved to Data/):
     - Data/{exp_type}/{exp_type}_SOSpindle_acute_contrast_results.csv
 """
 #%%
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 import numpy as np
 import pandas as pd
 from itertools import product

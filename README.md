@@ -15,8 +15,8 @@ The study uses a within-subject design: each participant contributes four whole-
 ## 1. Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/Jeyoon-Lee/tVNS_Sleep.git
-cd tVNS_Sleep
+git clone --recurse-submodules https://github.com/Jeyoon-Lee/tVNS_SOSpindle.git
+cd tVNS_SOSpindle
 python -m venv .venv
 .venv\Scripts\activate       # (Windows)   or   source .venv/bin/activate
 pip install -r requirements.txt
@@ -121,19 +121,26 @@ Thesis: *Results — Sham night internal analysis*
 
 - **`SOSpindle_acute_sham_LMM.py`** — same LMM restricted to Order 4 only. Confirms that the sham "stimulation" block alone produces no significant coupling shift.
   Output: `TB_SOSpindle_sham_LMM_results.csv`.
+- **`SOSpindle_sham_interaction_LMM_roi.py`** — ROI-level companion on difference scores (`diff = stage − baseline`, computed within Order): sham-only `diff ~ 1 + (1|ID)`, and the tVNS-vs-sham interaction `diff ~ C(Condition) + (1|ID)`. FDR per (metric, stage).
+  Outputs: `TB_SOSpindle_180_sham_LMM_roi_v2_results.csv`, `TB_SOSpindle_180_sham_contrast_roi_v2_results.csv`, `TB_SOSpindle_180_interaction_LMM_roi_v2_results.csv`.
+  **Required before 3.7** — the combined figure reads the interaction CSV.
 
 ### 3.7 Combined main figure
 
 Thesis: *Figure 4 — main SO-spindle results*
 
-- **`SOSpindle_combined_figure.py`** — 4-panel composite: parietal `coupled_ratio` boxes across Orders × stages, `MRL` boxes, cross-channel topo of the tVNS effect, and paired sham comparison. Consumes the LMM CSVs from 3.5 / 3.6 and the raw parquet.
+- **`SOSpindle_combined_figure.py`** — 4-panel composite: parietal `coupled_ratio` boxes across Orders × stages, `MRL` boxes, cross-channel topo of the tVNS effect, and paired sham comparison.
+  Inputs: `TB_SOSpindle_180_DB.parquet` (panels A/B/C are recomputed fresh from it — the per-channel CSVs from 3.5 / 3.6 are *not* read, they predate the `_180_` DB) and `TB_SOSpindle_180_interaction_LMM_roi_v2_results.csv` from 3.6 for the Panel D Parietal statistics. **Run `SOSpindle_sham_interaction_LMM_roi.py` first.**
 
 ### 3.8 Reviewer-response supplementary — robustness & mechanism
 
 These scripts address the review questions ("R1 baseline drift", "R2 specificity", "R3 amplitude tertile"). Rerun the extract scripts in 3.3 first if those caches are missing.
 
 **R1 — baseline consistency (does the tVNS effect ride on baseline drift?)**
-- **`SOSpindle_baseline_consistency_plot.py`** — parietal `coupled_ratio` at baseline across Orders 1–4 (Wald χ² omnibus, n.s. expected).
+- **`SOSpindle_baseline_diff_cLMM_roi.py`** — ROI-level categorical-Order LMM at baseline, `metric ~ C(Order, ref=1) + (1|ID)`; primary test is the omnibus Wald χ², with pairwise contrasts as follow-up.
+  Outputs: `TB_SOSpindle_baseline_diff_cLMM_roi_{results,pairwise,omnibus}.csv`. **Required before the plot below.**
+- **`SOSpindle_baseline_consistency_plot.py`** — parietal `coupled_ratio` at baseline across Orders 1–4; the Wald χ² omnibus in the figure title is read from `..._roi_omnibus.csv` (n.s. expected).
+  Note: Rerunning on the current DB keeps the conclusion (0/20 omnibus tests FDR-significant) but shifts the numbers — e.g. `coupled_ratio` × Parietal: thesis χ²(3)=0.438, p=0.932, n=46 → current χ²(3)=0.115, p=0.990, n=47.
 
 **R2 — specificity (is the coupling reallocation independent of oscillation power?)**
 - **`specificity_forest_plot.py`** — 11-metric forest of Cohen's d (tVNS vs sham at stim 1, parietal): SO-referenced counts/densities, spindle-referenced counts/densities, `MRL`, `coupled_ratio`, `coupled_spindle_ratio`. Only coupling ratios / MRL survive FDR → supports specificity.
@@ -201,9 +208,11 @@ python Method_grandavg_SO_spindle.py
 python SOSpindle_acute_LMM_contrast.py
 python SOSpindle_acute_LMM_contrast_plot.py
 python SOSpindle_acute_sham_LMM.py
+python SOSpindle_sham_interaction_LMM_roi.py   # required by the combined figure
 python SOSpindle_combined_figure.py
 
 # 3.8 supplementary
+python SOSpindle_baseline_diff_cLMM_roi.py     # required by the plot below
 python SOSpindle_baseline_consistency_plot.py
 python specificity_forest_plot.py
 python Parietal_TFR_plot.py
@@ -226,10 +235,22 @@ python Quest_plot.py
 
 ---
 
+## 4b. Known limitations
+
+- **`exp_type = 'TB+VIP'` does not run.** 
+
+- **Notebooks are not part of the smoke test.** `EEG_Preprocessing.ipynb` and
+  `EEG_Compute_measures.ipynb` take hours and regenerate `Data/` from scratch; every
+  `.py` script in section 4 was verified to run end-to-end against the shipped
+  `Data/` caches.
+
+- **Cache-skip behaviour.** The 3.3 extract scripts return early when their output
+  `.pkl` already exists. Delete the cache to force a recompute.
+
 ## 5. Repository map
 
 ```
-tVNS_Sleep/
+tVNS_SOSpindle/
 ├── EEG_Preprocessing.ipynb        # 3.1
 ├── EEG_Compute_measures.ipynb     # 3.2
 ├── EEG_overview_info.ipynb        # data inventory (exploratory)
@@ -247,8 +268,10 @@ tVNS_Sleep/
 ├── SOSpindle_acute_LMM_contrast.py        # 3.5
 ├── SOSpindle_acute_LMM_contrast_plot.py   # 3.5
 ├── SOSpindle_acute_sham_LMM.py            # 3.6
+├── SOSpindle_sham_interaction_LMM_roi.py  # 3.6 (ROI + interaction; feeds 3.7)
 ├── SOSpindle_combined_figure.py           # 3.7
 │
+├── SOSpindle_baseline_diff_cLMM_roi.py    # 3.8 (R1; feeds the plot below)
 ├── SOSpindle_baseline_consistency_plot.py # 3.8 (R1)
 ├── specificity_forest_plot.py             # 3.8 (R2)
 ├── Parietal_TFR_plot.py                   # 3.8 (R2)

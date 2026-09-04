@@ -15,6 +15,12 @@ Visualization:
   - Subject-level mean P(coupled) per condition (subject-level errorbars)
   - Stars from per-bin GEE (raw + FDR)
 """
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 import warnings, numpy as np, pandas as pd
 import matplotlib.pyplot as plt
 import statsmodels.api as sm

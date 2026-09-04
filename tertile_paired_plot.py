@@ -11,6 +11,12 @@ Hypothesis check:
   - Small / Large : lines balanced up/down (no clear shift)
   - Medium        : lines predominantly UP (selective tVNS effect)
 """
+import sys, io
+try:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+except AttributeError: pass
+
 import warnings, numpy as np, pandas as pd
 import matplotlib.pyplot as plt
 import statsmodels.api as sm
